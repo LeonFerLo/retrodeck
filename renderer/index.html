@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src http://127.0.0.1:47800 blob: mediastream:; connect-src ws://127.0.0.1:47800">
+<title>RetroDeck</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="console wood">
+
+  <!-- 1 · Módulo intercambiable -->
+  <section class="quad q-deck">
+    <div class="deck-face plastic">
+      <header class="deck-head">
+        <div class="brand">ARGENTA<small>AUTO-CHANGER · MD-4</small></div>
+        <div class="leds">
+          <span><i class="led" data-led="play"></i>PLAY</span>
+          <span><i class="led amber" data-led="wind"></i>F/R</span>
+          <span><i class="led green" data-led="link"></i>LINK</span>
+        </div>
+        <div class="counter" id="counter" title="Contador"><b>0</b><b>0</b><b>0</b></div>
+      </header>
+      <div class="bay" id="bay">
+        <div class="slot" id="slot"><div class="bay-empty">— SIN MEDIO —</div></div>
+        <div class="bay-glass"></div>
+      </div>
+      <div class="vfd"><span class="vfd-text" id="vfdText">INSERTE UN MEDIO</span>
+        <span class="ad-ctl" id="adCtl" hidden><button class="ad-skip" id="adSkip" title="Saltear publicidad (A)">SALTAR ▶▶|</button><button class="ad-auto" id="adAuto" title="Saltear automáticamente cuando se pueda">AUTO</button></span>
+        <span class="vfd-time" id="vfdTime">--:--</span></div>
+      <div class="controls">
+        <div class="keys" id="keys">
+          <button class="key" data-act="eject" title="Expulsar (E)"><span>⏏</span><em>EJECT</em></button>
+          <button class="key" data-act="rew" title="Anterior · mantener para rebobinar (←)"><span>◀◀</span><em>REW</em></button>
+          <button class="key" data-act="play" title="Play (Espacio)"><span>▶</span><em>PLAY</em></button>
+          <button class="key" data-act="ff" title="Siguiente · mantener para avanzar (→)"><span>▶▶</span><em>FF</em></button>
+          <button class="key" data-act="stop" title="Stop"><span>■</span><em>STOP</em></button>
+          <button class="key" data-act="pause" title="Pausa"><span>❚❚</span><em>PAUSE</em></button>
+        </div>
+        <div class="format-switch">
+          <label>FORMATO</label>
+          <div class="fs-track" id="formatSwitch">
+            <button data-format="mixed">MIX</button><button data-format="cassette">CASETE</button><button data-format="cd">CD</button><button data-format="vhs">VHS</button><button data-format="dvd">DVD</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · Monitor CRT + control remoto + videocasetera -->
+  <section class="quad q-crt">
+    <div class="crt-stack">
+      <div class="remote" id="remote">
+        <i class="ir" id="irLed"></i>
+        <button class="rbtn power" data-mode="POWER" title="Encender / apagar">⏻</button>
+        <div class="rgroup" id="crtModes">
+          <button class="rbtn" data-mode="AUTO">AUTO</button><button class="rbtn" data-mode="VHS">VHS</button><button class="rbtn" data-mode="TV">TV</button><button class="rbtn" data-mode="DVD">DVD</button>
+        </div>
+        <div class="rgroup" id="crtOpts">
+          <button class="rbtn" data-opt="aspect" title="Formato del tubo">4:3</button>
+          <button class="rbtn" data-opt="fit" title="Imagen entera o con zoom">ENTERO</button>
+          <button class="rbtn" data-opt="crop" title="YouTube: sólo el video o la pestaña completa">YT: VIDEO</button>
+        </div>
+        <span class="rbrand">VEGA</span>
+      </div>
+      <div class="tv-trini">
+        <div class="tv-screen-wrap"><canvas id="crt"></canvas><div class="crt-osd" id="crtOsd"></div></div>
+        <div class="tv-panel">
+          <div class="tv-brand">VEGA<small>COLORTUBE</small></div>
+          <div class="tv-grille"></div>
+          <i class="led green" id="tvPower"></i>
+        </div>
+      </div>
+      <div class="vcr-unit">
+        <div class="vcr-left"><span class="vcr-brand">VEGA</span><i class="led" id="vcrPower"></i></div>
+        <div class="vcr-window" id="vcrDisplay"></div>
+        <div class="vcr-right">VIDEO CASSETTE RECORDER<small>6 HEAD · HI-FI STEREO</small></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="shelf">
+    <div class="shelf-plate" id="shelfPlate">
+      <button data-win="layout" title="Distribución según el monitor">PANTALLA: AUTO</button>
+      <button data-win="full" title="Pantalla completa (F11)">⛶ COMPLETA</button>
+      <button data-win="display" title="Mandar la ventana al otro monitor">⇄ MONITOR</button>
+      <button data-win="ext" title="Abrir la carpeta de la extensión para cargarla en Chrome / Brave / Edge">⚙ EXTENSIÓN</button>
+      <button data-win="update" id="updateBtn" hidden title="Instalar la versión nueva y reiniciar">⟳ REINICIAR</button>
+      <span class="plate-ver" id="appVer"></span>
+    </div>
+  </div>
+
+  <!-- 3 · Osciloscopio -->
+  <section class="quad q-scope">
+    <div class="tv-wood wood">
+      <div class="scope-screen"><canvas id="scopeGrid"></canvas><canvas id="scopeTrace"></canvas><div class="scope-glass"></div></div>
+      <div class="scope-side">
+        <div class="grille"></div>
+        <div class="scope-brand">ANDES<small>OSCILOTRÓN</small></div>
+        <div class="knob-row">
+          <div class="knob-wrap"><button class="knob" id="knobTime" title="Base de tiempo"></button><span>TIEMPO</span></div>
+          <div class="knob-wrap"><button class="knob" id="knobMode" title="Modo Y-T / X-Y"></button><span id="scopeModeLabel">Y-T</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Vúmetros y cola -->
+  <section class="quad q-meters">
+    <div class="vu-box" id="vuBox">
+      <button class="vu-toggle" id="vuStyle" title="Cambiar tipo de aguja">AGUJA: HORIZ</button>
+      <div class="vu-row"><span class="vu-ch">L</span><canvas class="vu" id="vuL"></canvas><i class="led" id="peakL" title="Pico"></i></div>
+      <div class="vu-row"><span class="vu-ch">R</span><canvas class="vu" id="vuR"></canvas><i class="led" id="peakR" title="Pico"></i></div>
+    </div>
+    <div class="paper-wrap">
+      <div class="paper-tools" id="paperTools">
+        <button data-q="files">+ ARCHIVOS</button><button data-q="folder">+ CARPETA</button><button data-q="shuffle">MEZCLAR</button><button data-q="clear">LIMPIAR</button>
+      </div>
+      <div class="paper" id="paper">
+        <div class="paper-head">LISTA DE SIGUIENTES</div>
+        <div class="yt-line" id="ytLine" hidden></div>
+        <ol class="queue yt-queue" id="ytQueue" hidden></ol>
+        <div class="paper-sub" id="localHead" hidden>— COLA LOCAL —</div>
+        <ol class="queue" id="queue"></ol>
+        <div class="paper-empty" id="paperEmpty">Arrastrá MP3 o videos acá<br>— o usá + ARCHIVOS —</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="media-pool" id="mediaPool"></div>
+<div class="drop-hint" id="dropHint"><span>SOLTÁ PARA AGREGAR A LA COLA</span></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

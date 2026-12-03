@@ -1,0 +1,20 @@
+// Puente seguro entre el renderer y el proceso principal.
+const { contextBridge, ipcRenderer, webUtils, webFrame } = require('electron');
+
+contextBridge.exposeInMainWorld('retro', {
+  hubInfo: () => ipcRenderer.invoke('hub:info'),
+  pickFiles: () => ipcRenderer.invoke('files:pick'),
+  pickFolder: () => ipcRenderer.invoke('files:pickFolder'),
+  resolvePaths: (paths) => ipcRenderer.invoke('files:resolve', paths),
+  getZoom: () => webFrame.getZoomFactor(),
+  setZoom: (f) => webFrame.setZoomFactor(f),
+  toggleFullscreen: () => ipcRenderer.invoke('win:fullscreen'),
+  nextDisplay: () => ipcRenderer.invoke('win:nextDisplay'),
+  openExtensionFolder: () => ipcRenderer.invoke('ext:openFolder'),
+  appVersion: () => ipcRenderer.invoke('app:version'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
+  onUpdate: (cb) => ipcRenderer.on('update:status', (_e, st) => cb(st)),
+  pathFor: (file) => {
+    try { return webUtils.getPathForFile(file); } catch { return ''; }
+  },
+});

@@ -1,0 +1,45 @@
+# Compila y publica RetroDeck al subir un tag de versión (por ejemplo v1.0.1).
+# La app instalada encuentra el release nuevo y se actualiza sola.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+          - os: ubuntu-latest
+            target: --linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Verificar que la versión coincide con el tag
+        shell: bash
+        run: |
+          V=$(node -p "require('./package.json').version")
+          [ "v$V" = "${GITHUB_REF_NAME}" ] || { echo "package.json dice $V pero el tag es ${GITHUB_REF_NAME}"; exit 1; }
+      - name: Compilar y publicar
+        run: npx electron-builder ${{ matrix.target }} --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Adjuntar la extensión como zip
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          cd extension && zip -r ../RetroDeck-Link-extension.zip . && cd ..
+          gh release upload "${GITHUB_REF_NAME}" RetroDeck-Link-extension.zip --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
