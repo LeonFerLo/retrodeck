@@ -63,7 +63,8 @@ export class YouTubeBridge extends EventTarget {
       if (this.pc === pc && (pc.connectionState === 'failed' || pc.connectionState === 'closed')) this.closePc();
     };
     await pc.setRemoteDescription({ type: 'offer', sdp });
-    await pc.setLocalDescription(await pc.createAnswer());
+    const ans = await pc.createAnswer();
+    await pc.setLocalDescription({ type: 'answer', sdp: opusStereo(ans.sdp) });
     await waitIce(pc);
     if (this.pc === pc) this.send({ type: 'rtc-answer', sdp: pc.localDescription.sdp });
   }
@@ -83,5 +84,17 @@ function waitIce(pc, ms = 1500) {
     pc.addEventListener('icegatheringstatechange', () => {
       if (pc.iceGatheringState === 'complete') { clearTimeout(t); resolve(); }
     });
+  });
+}
+
+// Chrome negocia Opus en mono salvo que el SDP pida estéreo: lo forzamos (y 510 kbps).
+function opusStereo(sdp) {
+  const m = /a=rtpmap:(\d+) opus\/48000\/2/i.exec(sdp);
+  if (!m) return sdp;
+  const pt = m[1];
+  return sdp.replace(new RegExp(`a=fmtp:${pt} ([^\\r\\n]*)`), (_l, params) => {
+    const keep = params.split(';').map((s) => s.trim()).filter((s) => s && !/^(stereo|sprop-stereo|maxaveragebitrate|cbr)=/.test(s));
+    keep.push('stereo=1', 'sprop-stereo=1', 'maxaveragebitrate=510000');
+    return `a=fmtp:${pt} ${keep.join(';')}`;
   });
 }

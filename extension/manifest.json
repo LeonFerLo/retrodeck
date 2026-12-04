@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RetroDeck Link",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Envía la pestaña de YouTube (audio, video y metadatos) a RetroDeck por WebSocket + WebRTC local.",
   "minimum_chrome_version": "116",
   "permissions": [

@@ -51,7 +51,8 @@ async function startCapture(streamId, id) {
   try {
     const src = { chromeMediaSource: 'tab', chromeMediaSourceId: streamId };
     stream = await navigator.mediaDevices.getUserMedia({
-      audio: { mandatory: src },
+      // Sin procesamiento de voz (cancelación de eco, AGC) que pueda mezclar a mono.
+      audio: { mandatory: { ...src, echoCancellation: false, googEchoCancellation: false, googAutoGainControl: false, googNoiseSuppression: false, googHighpassFilter: false } },
       video: { mandatory: { ...src, maxWidth: 1920, maxHeight: 1080, maxFrameRate: 30 } },
     });
   } catch (err) {
@@ -83,7 +84,8 @@ async function startRtc() {
   if (pc) pc.close();
   const p = (pc = new RTCPeerConnection({ iceServers: [] }));
   for (const t of stream.getTracks()) p.addTrack(t, stream);
-  await p.setLocalDescription(await p.createOffer());
+  const offer = await p.createOffer();
+  await p.setLocalDescription({ type: 'offer', sdp: opusStereo(offer.sdp) });
   await waitIce(p);
   if (pc !== p) return;
   send({ type: 'rtc-offer', sdp: p.localDescription.sdp });
@@ -106,5 +108,17 @@ function waitIce(p, ms = 1500) {
     p.addEventListener('icegatheringstatechange', () => {
       if (p.iceGatheringState === 'complete') { clearTimeout(t); resolve(); }
     });
+  });
+}
+
+// Chrome negocia Opus en mono salvo que el SDP pida estéreo: lo forzamos (y 510 kbps).
+function opusStereo(sdp) {
+  const m = /a=rtpmap:(\d+) opus\/48000\/2/i.exec(sdp);
+  if (!m) return sdp;
+  const pt = m[1];
+  return sdp.replace(new RegExp(`a=fmtp:${pt} ([^\\r\\n]*)`), (_l, params) => {
+    const keep = params.split(';').map((s) => s.trim()).filter((s) => s && !/^(stereo|sprop-stereo|maxaveragebitrate|cbr)=/.test(s));
+    keep.push('stereo=1', 'sprop-stereo=1', 'maxaveragebitrate=510000');
+    return `a=fmtp:${pt} ${keep.join(';')}`;
   });
 }
