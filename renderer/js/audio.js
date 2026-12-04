@@ -1,5 +1,8 @@
 // Motor de audio: todas las fuentes (archivo local y stream de YouTube) pasan por un
 // mismo bus, del que salen los analizadores para el osciloscopio y los vúmetros.
+// input → emulación + ecualizador → bus estéreo (analizadores) → volumen → salida
+import { AudioFX } from './audiofx.js';
+
 export class AudioEngine {
   constructor() {
     const ctx = (this.ctx = new AudioContext({ latencyHint: 'interactive' }));
@@ -9,8 +12,11 @@ export class AudioEngine {
     this.master.channelCount = 2;
     this.master.channelCountMode = 'explicit';
     this.master.channelInterpretation = 'speakers';
-    this.input.connect(this.master);
-    this.master.connect(ctx.destination);
+    this.fx = new AudioFX(ctx);
+    this.input.connect(this.fx.in);
+    this.fx.out.connect(this.master);
+    this.volume = ctx.createGain();
+    this.master.connect(this.volume).connect(ctx.destination);
 
     const splitter = ctx.createChannelSplitter(2);
     this.master.connect(splitter);
@@ -55,6 +61,13 @@ export class AudioEngine {
 
   setStreamActive(on) {
     this.streamGain.gain.setTargetAtTime(on ? 1 : 0, this.ctx.currentTime, 0.03);
+  }
+
+  // Volumen con curva logarítmica (como un potenciómetro de audio).
+  setVolume(v) {
+    this.vol = v;
+    const g = v <= 0.001 ? 0 : Math.pow(10, (-50 + 50 * v) / 20) * (v < 0.05 ? v / 0.05 : 1);
+    this.volume.gain.setTargetAtTime(g, this.ctx.currentTime, 0.02);
   }
 
   // RMS y pico por canal, en dBFS.

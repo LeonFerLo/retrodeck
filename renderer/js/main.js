@@ -9,6 +9,10 @@ import { Player } from './player.js';
 import { QueueView } from './queue-view.js';
 import { YouTubeBridge } from './yt.js';
 import { VCRDisplay } from './vcr.js';
+import { Knob, Fader } from './controls.js';
+import { EQ_FREQS } from './audiofx.js';
+import { hashStr } from './deck.js';
+import { normArtist } from './player.js';
 
 const $ = (s) => document.querySelector(s);
 const store = {
@@ -279,6 +283,104 @@ window.retro.onUpdate?.((st) => {
 
 window.__retrodeck = { player, deck, crt, audio }; // para depurar desde DevTools (Ctrl+Shift+I)
 
+// ---------- Audio: emulación, desgaste, ecualizador y volumen (v1.1) ----------
+const A = Object.assign({ emu: 'on', vhs: 'hifi', volStyle: 'knob', vol: 0.8, wearV: 0.25, wearDetent: false, eq: [0, 0, 0, 0, 0] }, saved.audio || {});
+const saveA = () => store.set({ audio: A });
+audio.setVolume(A.vol);
+
+let volCtl;
+function buildVol() {
+  const host = $('#volCtl');
+  host.replaceChildren();
+  const onChange = (v) => { A.vol = v; audio.setVolume(v); saveA(); };
+  volCtl = A.volStyle === 'knob' ? new Knob(host, { value: A.vol, size: 46, onChange }) : new Fader(host, { value: A.vol, def: 0.8, onChange });
+}
+const setVolUI = (v) => (volCtl instanceof Knob ? volCtl.set(v) : volCtl.setValue(v));
+buildVol();
+window.addEventListener('keydown', (e) => {
+  if (e.key !== '+' && e.key !== '=' && e.key !== '-') return;
+  A.vol = Math.min(1, Math.max(0, A.vol + (e.key === '-' ? -0.05 : 0.05)));
+  audio.setVolume(A.vol); setVolUI(A.vol); saveA();
+});
+
+function seg(sel, key, attr) {
+  const el = $(sel);
+  const sync = () => el.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset[attr] === A[key]));
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    sfx.click(0.6);
+    A[key] = b.dataset[attr];
+    saveA(); sync();
+    if (key === 'volStyle') buildVol();
+  });
+  sync();
+}
+seg('#emuSeg', 'emu', 'emu');
+seg('#vhsSeg', 'vhs', 'vhs');
+seg('#volStyleSeg', 'volStyle', 'vs');
+
+const wearKnob = new Knob($('#wearKnob'), {
+  value: A.wearV, detent: true, size: 58,
+  onChange: (v, d) => { A.wearV = v; A.wearDetent = d; saveA(); },
+  onDetent: (d) => sfx.clack(d ? 0.6 : 0.35),
+});
+wearKnob.set(A.wearV, A.wearDetent);
+
+const geq = $('#geq');
+EQ_FREQS.forEach((f, i) => {
+  const band = document.createElement('div');
+  band.className = 'geq-band';
+  const lab = document.createElement('span');
+  lab.textContent = f >= 1000 ? `${f / 1000}kHz` : `${f}Hz`;
+  const lines = document.createElement('div');
+  lines.className = 'geq-lines';
+  band.append(lab, lines);
+  geq.appendChild(band);
+  const fd = new Fader(lines, { min: -10, max: 10, value: A.eq[i], step: 0.5, def: 0, onChange: (v) => { A.eq[i] = v; audio.fx.setEq(i, v); saveA(); } });
+  audio.fx.setEq(i, A.eq[i]);
+  band.fader = fd;
+});
+geq.appendChild(geq.querySelector('.geq-scale').cloneNode(true));
+$('#geqFlat').addEventListener('click', () => {
+  sfx.click(0.6);
+  geq.querySelectorAll('.geq-band').forEach((b, i) => { b.fader.setValue(0); A.eq[i] = 0; audio.fx.setEq(i, 0); });
+  saveA();
+});
+
+const drawer = $('#audioDrawer'), audioTab = $('#audioTab');
+const toggleDrawer = (open = !drawer.classList.contains('open')) => {
+  drawer.classList.toggle('open', open);
+  audioTab.classList.toggle('open', open);
+};
+audioTab.addEventListener('click', () => { sfx.slide(); toggleDrawer(); });
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleDrawer(false); });
+
+// Desgaste efectivo: perilla continua (casi nueva → gastada) o, enganchada en AZAR, uno fijo por artista.
+const artistWear = (a) => 0.1 + ((hashStr(normArtist(a) || 'x') % 1000) / 1000) * 0.85;
+const effectiveWear = () => (A.wearDetent ? artistWear(deck.loaded?.artist) : 0.03 + (A.wearV / 0.9) * 0.97);
+const FMT_NOTE = {
+  cassette: 'Casete tipo I: siseo, wow & flutter, saturación y caída de agudos según el desgaste.',
+  vhs: 'VHS: Hi-Fi casi como un CD (zumbido ocasional) o pista lineal mono y opaca.',
+  cd: 'CD: PCM 44,1 kHz / 16 bit, sin compresión. No tiene video ni desgaste.',
+  dvd: 'DVD-Video: Dolby Digital con compresión de rango dinámico leve.',
+};
+let fxKey = '';
+function syncFx(info) {
+  const fmt = deck.format;
+  const running = info.status === 'playing';
+  const wear = effectiveWear();
+  const key = [A.emu, fmt, deck.loaded?.artist, wear.toFixed(3), A.vhs, running].join('|');
+  if (key === fxKey) return;
+  fxKey = key;
+  audio.fx.apply({ enabled: A.emu === 'on', format: fmt, wear, vhsAudio: A.vhs, running });
+  const tape = fmt === 'cassette' || fmt === 'vhs';
+  $('#wearRead').textContent = A.emu !== 'on' ? 'EMULACIÓN APAGADA'
+    : tape ? `${fmt === 'vhs' ? (A.vhs === 'hifi' ? 'VHS HI-FI' : 'VHS LINEAL') : 'CASETE'} · DESGASTE ${Math.round(wear * 100)}%${A.wearDetent ? ' · AZAR' : ''}`
+    : fmt === 'cd' ? 'CD · 44,1 kHz / 16 bit' : fmt === 'dvd' ? 'DVD · DOLBY DIGITAL' : 'SIN MEDIO';
+  $('#ampNote').textContent = fmt ? FMT_NOTE[fmt] : '';
+}
+
 // ---------- Visor de la videocasetera ----------
 const vcr = new VCRDisplay($('#vcrDisplay'));
 const vcrPower = $('#vcrPower');
@@ -308,6 +410,7 @@ function frame(now) {
   vfdTime.textContent = info.track ? fmt(info.time) : '--:--';
   windLed.classList.toggle('on', m === 'ff' || m === 'rew' || m === 'search');
   crt.render(now / 1000, dt, info);
+  syncFx(info);
   const vm = vcrMode(info);
   vcr.update({ mode: vm }, now);
   vcrPower.classList.toggle('on', vm !== 'clock');

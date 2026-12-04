@@ -39,6 +39,9 @@ Para soltar la pestaña, volvé a hacer clic en el ícono. Mientras está captur
 | Pantalla completa | `⛶ COMPLETA` o F11 |
 | Otro monitor | `⇄ MONITOR` manda la ventana al siguiente monitor en pantalla completa. Al reabrir, vuelve al último monitor y tamaño |
 | Publicidad de YouTube | Durante un anuncio aparece `SALTAR ▶▶|` en el visor (o tecla `A`); `AUTO` lo saltea solo apenas YouTube lo permite |
+| Pestaña AUDIO | Solapa dorada a la derecha (Esc la cierra): emulación OFF/EMULADO, audio VHS Hi-Fi/lineal, desgaste de cinta, ecualizador gráfico de 5 bandas (doble clic = 0, FLAT = todo a 0) y tipo de control de volumen |
+| Desgaste | Perilla continua de "casi nueva" a "gastada"; forzándola al final se engancha en AZAR (desgaste propio por artista). Para salir hay que tirar de nuevo con fuerza |
+| Volumen | Perilla o palanca (configurable) junto a los vúmetros; rueda del mouse o teclas `+` / `-` |
 | Lista de YouTube | Si el video es parte de una lista (o de la cola de YouTube Music), aparece en el papel; clic en un ítem para saltar |
 
 La cola se guarda sola y se recupera al abrir de nuevo la app.
@@ -72,6 +75,9 @@ tools/test-hub.js   prueba del hub sin Electron (npm run test:hub)
 - **Hay metadatos pero no video**: el WebRTC no conectó. En DevTools de la app (Ctrl+Shift+I) revisá `__retrodeck`. Una VPN o un firewall muy estricto pueden bloquear UDP en loopback.
 - **La captura se corta al recargar la extensión**: hacé clic de nuevo en el ícono. Chrome exige un gesto del usuario para cada `tabCapture`.
 - **MKV sin imagen**: Chromium no decodifica todos los códecs dentro de MKV. H.264, VP9 y AV1 andan; HEVC depende del sistema.
+
+## Hoja de ruta
+- **V1.2**: sistema de plugins/mods para skins y funciones analógicas; más realismo en la simulación (azimut de cabezas, Dolby B, tipos de cinta I/II/IV, rayones de CD).
 
 ## Para más adelante
 - Flip de cara A/B del casete al final de la cinta, y "cargador" de 5 CDs.

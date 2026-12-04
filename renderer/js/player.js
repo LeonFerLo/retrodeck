@@ -372,6 +372,8 @@ export class Player extends EventTarget {
     else if (this.source === 'yt' && this.ytMeta?.ad) label = 'PUBLICIDAD';
     else label = tr ? `${tr.artist} — ${tr.title}` : 'INSERTE UN MEDIO';
     const crop = this.source === 'yt' && this.ytCrop ? this.ytMeta?.rect || null : null;
-    return { track: tr, status: this.status, time, duration, source: this.source, label, el: this.videoEl, format: this.deck.format, crop };
+    // Un CD o un casete no tienen imagen: el CRT muestra la tapa aunque el archivo sea un video.
+    const audioOnly = this.deck.format === 'cd' || this.deck.format === 'cassette';
+    return { track: tr, status: this.status, time, duration, source: this.source, label, el: audioOnly ? null : this.videoEl, format: this.deck.format, crop };
   }
 }

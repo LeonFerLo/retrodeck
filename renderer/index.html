@@ -109,8 +109,11 @@
   <section class="quad q-meters">
     <div class="vu-box" id="vuBox">
       <button class="vu-toggle" id="vuStyle" title="Cambiar tipo de aguja">AGUJA: HORIZ</button>
-      <div class="vu-row"><span class="vu-ch">L</span><canvas class="vu" id="vuL"></canvas><i class="led" id="peakL" title="Pico"></i></div>
-      <div class="vu-row"><span class="vu-ch">R</span><canvas class="vu" id="vuR"></canvas><i class="led" id="peakR" title="Pico"></i></div>
+      <div class="vu-meters">
+        <div class="vu-row"><span class="vu-ch">L</span><canvas class="vu" id="vuL"></canvas><i class="led" id="peakL" title="Pico"></i></div>
+        <div class="vu-row"><span class="vu-ch">R</span><canvas class="vu" id="vuR"></canvas><i class="led" id="peakR" title="Pico"></i></div>
+      </div>
+      <div class="vol-wrap"><div class="vol-ctl" id="volCtl" title="Volumen (rueda del mouse o teclas + / -)"></div><span>VOLUMEN</span></div>
     </div>
     <div class="paper-wrap">
       <div class="paper-tools" id="paperTools">
@@ -127,6 +130,37 @@
     </div>
   </section>
 </div>
+
+<!-- Pestaña de audio (cajón que sale desde la derecha) -->
+<button class="audio-tab" id="audioTab" title="Audio: emulación, desgaste, ecualizador">AUDIO</button>
+<aside class="audio-drawer" id="audioDrawer" aria-label="Audio">
+  <div class="amp">
+    <header class="amp-head"><span class="amp-brand">ARGENTA</span><span class="amp-model">STEREO CONTROL AMPLIFIER · SC-11</span></header>
+    <div class="amp-row">
+      <div class="amp-group">
+        <label>EMULACIÓN</label>
+        <div class="amp-seg" id="emuSeg"><button data-emu="off">OFF</button><button data-emu="on">EMULADO</button></div>
+        <label>AUDIO VHS</label>
+        <div class="amp-seg" id="vhsSeg"><button data-vhs="hifi">HI-FI</button><button data-vhs="linear">LINEAL</button></div>
+        <label>CONTROL DE VOLUMEN</label>
+        <div class="amp-seg" id="volStyleSeg"><button data-vs="knob">PERILLA</button><button data-vs="lever">PALANCA</button></div>
+      </div>
+      <div class="amp-group wear">
+        <label>DESGASTE DE CINTA</label>
+        <div class="wear-dial"><span class="wl l">NUEVA</span><div id="wearKnob"></div><span class="wl r">GASTADA</span><span class="wl az">AZAR</span></div>
+        <div class="wear-read" id="wearRead">—</div>
+      </div>
+    </div>
+    <div class="geq">
+      <div class="geq-title">GRAPHIC EQUALIZER</div>
+      <div class="geq-body" id="geq">
+        <div class="geq-scale"><span>+10</span><span>0</span><span>−10</span></div>
+      </div>
+      <button class="geq-flat" id="geqFlat">FLAT</button>
+    </div>
+    <div class="amp-note" id="ampNote"></div>
+  </div>
+</aside>
 
 <div class="media-pool" id="mediaPool"></div>
 <div class="drop-hint" id="dropHint"><span>SOLTÁ PARA AGREGAR A LA COLA</span></div>

@@ -1,6 +1,6 @@
 {
   "name": "retrodeck",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Reproductor multimedia analógico retro (casete, CD, VHS, DVD) con CRT, osciloscopio y vúmetros. Se sincroniza con YouTube vía extensión.",
   "author": "Adrián Javier Fernández",
   "license": "MIT",
