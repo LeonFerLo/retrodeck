@@ -64,6 +64,18 @@ app.whenReady().then(async () => {
 function setupUpdater() {
   if (!app.isPackaged) return; // en desarrollo no hay releases contra qué comparar
   const send = (st) => win?.webContents.send('update:status', st);
+  // macOS sólo acepta instalar actualizaciones de apps firmadas con un Developer ID de Apple.
+  // Sin firma, en Mac se avisa y se abre la página del release para bajar el .dmg a mano.
+  const manual = process.platform === 'darwin';
+  if (manual) {
+    autoUpdater.autoDownload = false;
+    autoUpdater.on('update-available', (i) => send({ state: 'manual', version: i.version }));
+    autoUpdater.on('error', () => {});
+    const check = () => autoUpdater.checkForUpdates().catch(() => {});
+    setTimeout(check, 8000);
+    setInterval(check, 4 * 60 * 60 * 1000);
+    return;
+  }
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.on('checking-for-update', () => send({ state: 'checking' }));
@@ -160,6 +172,12 @@ ipcMain.handle('win:nextDisplay', async () => {
 ipcMain.handle('hub:info', () => ({ port: hub.port, token: hub.token }));
 ipcMain.handle('app:version', () => app.getVersion());
 ipcMain.handle('update:install', () => autoUpdater.quitAndInstall());
+ipcMain.handle('update:openRelease', (_e, version) => {
+  let repo = 'https://github.com/LeonFerLo/retrodeck';
+  try { repo = JSON.parse(fsSync.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).repository || repo; } catch {}
+  const v = String(version || '').replace(/[^\w.-]/g, '');
+  shell.openExternal(`${repo}/releases/${v ? 'tag/v' + v : 'latest'}`);
+});
 
 ipcMain.handle('files:pick', async () => {
   const r = await dialog.showOpenDialog(win, {

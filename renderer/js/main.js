@@ -198,7 +198,8 @@ $('#shelfPlate').addEventListener('click', async (e) => {
   } else if (b.dataset.win === 'full') {
     window.retro.toggleFullscreen();
   } else if (b.dataset.win === 'update') {
-    window.retro.installUpdate();
+    if (b.dataset.manual) window.retro.openRelease(b.dataset.manual);
+    else window.retro.installUpdate();
   } else if (b.dataset.win === 'ext') {
     await window.retro.openExtensionFolder();
     player.flash('CARGALA EN CHROME://EXTENSIONS');
@@ -272,7 +273,12 @@ if (saved.paths?.length) {
 window.retro.appVersion?.().then((v) => { $('#appVer').textContent = 'v' + v; });
 window.retro.onUpdate?.((st) => {
   const btn = $('#updateBtn');
-  if (st.state === 'available') player.flash(`ACTUALIZACIÓN v${st.version} DISPONIBLE`);
+  if (st.state === 'manual') {
+    btn.hidden = false;
+    btn.dataset.manual = st.version;
+    btn.textContent = `⬇ DESCARGAR v${st.version}`;
+    player.flash(`v${st.version} DISPONIBLE EN GITHUB`);
+  } else if (st.state === 'available') player.flash(`ACTUALIZACIÓN v${st.version} DISPONIBLE`);
   else if (st.state === 'downloading' && st.percent % 25 === 0) player.flash(`DESCARGANDO ACTUALIZACIÓN ${st.percent}%`);
   else if (st.state === 'ready') {
     btn.hidden = false;

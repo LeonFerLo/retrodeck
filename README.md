@@ -109,3 +109,13 @@ npm run dist:linux   # en Linux   → dist/RetroDeck-<versión>-linux-x86_64.App
 3. Instalá esa versión. Desde ahí, para sacar una nueva: subí la versión en `package.json`, hacé commit, `git tag v1.0.1` y `git push --tags`. La app la encuentra (al abrir y cada 4 h), la descarga sola, avisa en el visor y se instala al cerrar o con **⟳ REINICIAR**.
 
 La versión portable no se auto-actualiza (limitación de electron-updater); usá el instalador.
+
+## macOS
+
+El workflow también compila para Mac (Intel y Apple Silicon): en cada release aparecen `RetroDeck-<versión>-mac-arm64.dmg` (M1/M2/M3…) y `…-mac-x64.dmg` (Intel).
+
+- La app no está firmada con un Developer ID de Apple (cuesta USD 99/año). La primera vez macOS la bloquea:
+  abrila, cerrá el aviso y andá a **Configuración del Sistema → Privacidad y seguridad → "Abrir de todos modos"**.
+  Alternativa por Terminal: `xattr -cr /Applications/RetroDeck.app`
+- macOS no permite auto-instalar actualizaciones de apps sin firmar: en Mac la app avisa que hay una versión nueva y el botón **⬇ DESCARGAR** abre el release para bajar el `.dmg`.
+- El workflow ahora tiene un botón **Run workflow** en la pestaña Actions para recompilar a mano.

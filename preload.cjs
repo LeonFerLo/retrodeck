@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('retro', {
   openExtensionFolder: () => ipcRenderer.invoke('ext:openFolder'),
   appVersion: () => ipcRenderer.invoke('app:version'),
   installUpdate: () => ipcRenderer.invoke('update:install'),
+  openRelease: (v) => ipcRenderer.invoke('update:openRelease', v),
   onUpdate: (cb) => ipcRenderer.on('update:status', (_e, st) => cb(st)),
   pathFor: (file) => {
     try { return webUtils.getPathForFile(file); } catch { return ''; }

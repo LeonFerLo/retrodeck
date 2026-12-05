@@ -5,6 +5,7 @@ name: release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch: # botón "Run workflow" en la pestaña Actions (elegí el tag en "Use workflow from")
 
 permissions:
   contents: write
@@ -19,6 +20,8 @@ jobs:
             target: --win
           - os: ubuntu-latest
             target: --linux
+          - os: macos-latest
+            target: --mac
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

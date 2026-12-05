@@ -1,6 +1,6 @@
 {
   "name": "retrodeck",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Reproductor multimedia analógico retro (casete, CD, VHS, DVD) con CRT, osciloscopio y vúmetros. Se sincroniza con YouTube vía extensión.",
   "author": "Adrián Javier Fernández",
   "license": "MIT",
@@ -12,7 +12,8 @@
     "test:hub": "node tools/test-hub.js",
     "dist:win": "electron-builder --win",
     "dist:linux": "electron-builder --linux",
-    "release": "electron-builder --publish always"
+    "release": "electron-builder --publish always",
+    "dist:mac": "electron-builder --mac"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
@@ -87,6 +88,31 @@
         "provider": "github",
         "releaseType": "release"
       }
-    ]
-  }
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.music",
+      "icon": "build/icon.png",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "afterPack": "build/afterPack.cjs"
+  },
+  "repository": "https://github.com/LeonFerLo/retrodeck"
 }
