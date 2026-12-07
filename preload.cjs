@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld('retro', {
   getZoom: () => webFrame.getZoomFactor(),
   setZoom: (f) => webFrame.setZoomFactor(f),
   toggleFullscreen: () => ipcRenderer.invoke('win:fullscreen'),
+  isFullscreen: () => ipcRenderer.invoke('win:isFullscreen'),
+  setFullscreen: (on) => ipcRenderer.invoke('win:setFullscreen', on),
   nextDisplay: () => ipcRenderer.invoke('win:nextDisplay'),
   openExtensionFolder: () => ipcRenderer.invoke('ext:openFolder'),
   appVersion: () => ipcRenderer.invoke('app:version'),

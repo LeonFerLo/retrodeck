@@ -8,12 +8,12 @@ const FRAG = `precision highp float;
 varying vec2 vUv;
 uniform sampler2D uTex;
 uniform vec2 uRes, uTexSize;
-uniform float uTime, uPower, uSignal, uFill;
+uniform float uTime, uPower, uSignal, uFill, uTube;
 uniform vec4 uCrop; // región de la textura a mostrar (x, y, w, h en UV)
 uniform int uMode; // 1 VHS, 2 TV, 3 DVD
 
 float rand(vec2 c){ return fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453); }
-vec2 curve(vec2 uv){ uv = uv * 2.0 - 1.0; vec2 o = abs(uv.yx) / vec2(5.5, 4.2); uv += uv * o * o; return uv * 0.5 + 0.5; }
+vec2 curve(vec2 uv){ uv = uv * 2.0 - 1.0; vec2 o = abs(uv.yx) / mix(vec2(5.5, 4.2), vec2(3.4, 2.7), uTube); uv += uv * o * o; return uv * 0.5 + 0.5; }
 vec3 src(vec2 uv){
   float sa = uRes.x / uRes.y, ta = uTexSize.x / max(uTexSize.y, 1.0);
   // uFill = 0: entero (con bandas); uFill = 1: zoom para llenar la pantalla.
@@ -74,6 +74,22 @@ void main(){
       float s = sin(q.y * 480.0 * 3.14159);
       col = (c * 1.03 + b * 0.16) * (0.96 + 0.04 * s * s) * vec3(1.02, 1.0, 0.97);
     }
+    // Filtro de tubo: más curvatura (arriba), convergencia RGB desalineada hacia los bordes,
+    // líneas de barrido, máscara de fósforo, halo (bloom), parpadeo y barra que rueda.
+    if (uTube > 0.5) {
+      if (uSignal > 0.5) {
+        vec2 d = (q - 0.5) * 0.006;
+        col = vec3(src(q + d).r, col.g, src(q - d).b) * 0.5 + col * 0.5;
+        vec3 b = (src(q + vec2(0.004, 0.0)) + src(q - vec2(0.004, 0.0)) + src(q + vec2(0.0, 0.005)) + src(q - vec2(0.0, 0.005))) * 0.25;
+        col += b * b * 0.45;
+      }
+      float sl = sin(q.y * 288.0 * 3.14159);
+      col *= mix(0.55, 1.15, sl * sl);
+      float m = mod(gl_FragCoord.x, 3.0);
+      col *= (m < 1.0 ? vec3(1.0, 0.68, 0.68) : (m < 2.0 ? vec3(0.68, 1.0, 0.68) : vec3(0.68, 0.68, 1.0))) * 1.2;
+      col *= 0.975 + 0.025 * rand(vec2(floor(t * 60.0), 3.0));
+      col *= 1.0 - 0.07 * exp(-pow((q.y - fract(t * 0.11)) * 7.0, 2.0));
+    }
     col *= 1.0 + (1.0 - pw) * 3.0;
   }
   // Vidrio: fósforo apagado (nunca negro puro) + reflejo de la habitación.
@@ -99,6 +115,7 @@ export class CRT {
     this.power = 0;
     this.target = 1;
     this.fill = 0;
+    this.tube = 0;
     this.crop = [0, 0, 1, 1];
     this.osd = document.createElement('canvas');
     this.osd.width = 640; this.osd.height = 480;
@@ -121,7 +138,7 @@ export class CRT {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     this.u = {};
-    for (const n of ['uTex', 'uRes', 'uTexSize', 'uTime', 'uPower', 'uSignal', 'uMode', 'uFill', 'uCrop']) this.u[n] = gl.getUniformLocation(this.prog, n);
+    for (const n of ['uTex', 'uRes', 'uTexSize', 'uTime', 'uPower', 'uSignal', 'uMode', 'uFill', 'uCrop', 'uTube']) this.u[n] = gl.getUniformLocation(this.prog, n);
     new ResizeObserver(() => this.resize()).observe(canvas);
     this.resize();
   }
@@ -203,6 +220,7 @@ export class CRT {
     this.crop = this.crop.map((v, i) => v + (crop[i] - v) * k);
     gl.uniform4f(this.u.uCrop, ...this.crop);
     gl.uniform1f(this.u.uFill, this.fill);
+    gl.uniform1f(this.u.uTube, this.tube);
     w *= this.crop[2]; h *= this.crop[3];
     gl.uniform1i(this.u.uTex, 0);
     gl.uniform2f(this.u.uRes, this.canvas.width, this.canvas.height);

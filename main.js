@@ -150,6 +150,8 @@ ipcMain.handle('ext:openFolder', async () => {
 });
 
 ipcMain.handle('win:fullscreen', () => { win.setFullScreen(!win.isFullScreen()); return !win.isFullScreen(); });
+ipcMain.handle('win:isFullscreen', () => win.isFullScreen());
+ipcMain.handle('win:setFullscreen', (_e, on) => { win.setFullScreen(!!on); return !!on; });
 
 // Mueve la ventana al siguiente monitor y la deja en pantalla completa ahí.
 ipcMain.handle('win:nextDisplay', async () => {

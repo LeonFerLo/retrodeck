@@ -233,6 +233,45 @@ function syncAd() {
 player.addEventListener('yt-info', syncAd);
 player.addEventListener('status', syncAd);
 
+// ---------- Filtro CRT global y TV a pantalla completa ----------
+function setCrtFilter(on) {
+  crt.tube = on ? 1 : 0;
+  $('#tubeBtn').classList.toggle('active', on);
+  store.set({ crtTube: on });
+}
+setCrtFilter(!!saved.crtTube);
+remote.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-tube]')) return;
+  setCrtFilter(!crt.tube);
+  crt.showOsd(crt.tube ? 'CRT ON' : 'CRT OFF');
+});
+
+let tvFull = false, wasFullscreen = false, hintT = null;
+async function setTvFull(on) {
+  if (on === tvFull) return;
+  tvFull = on;
+  document.body.classList.toggle('tv-full', on);
+  const hint = $('#tvfullHint');
+  clearTimeout(hintT);
+  if (on) {
+    wasFullscreen = await window.retro.isFullscreen?.();
+    if (!wasFullscreen) window.retro.setFullscreen?.(true);
+    hint.classList.add('show');
+    hintT = setTimeout(() => hint.classList.remove('show'), 2500);
+  } else {
+    hint.classList.remove('show');
+    if (!wasFullscreen) window.retro.setFullscreen?.(false);
+  }
+}
+remote.addEventListener('click', (e) => { if (e.target.closest('[data-tvfull]')) setTvFull(!tvFull); });
+$('#crt').addEventListener('dblclick', () => setTvFull(!tvFull));
+window.addEventListener('keydown', (e) => {
+  if (e.repeat || e.target.closest('input,textarea')) return;
+  if (e.key === 'Escape' && tvFull) setTvFull(false);
+  else if (e.key === 'f' || e.key === 'F') setTvFull(!tvFull);
+  else if (e.key === 'c' || e.key === 'C') { setCrtFilter(!crt.tube); crt.showOsd(crt.tube ? 'CRT ON' : 'CRT OFF'); }
+});
+
 // ---------- Perillas del osciloscopio ----------
 let rTime = 0, rMode = 0;
 $('#knobTime').addEventListener('click', (e) => { sfx.click(0.7); scope.cycleTime(); rTime += 90; e.currentTarget.style.setProperty('--r', rTime + 'deg'); });

@@ -350,3 +350,14 @@ body.layout-43 .vcr-right { display: none; }
 .geq-lines .fader-slot { width: 8px; margin-left: -4px; background: linear-gradient(90deg, #050505, #2a1408 40%, #050505); }
 .geq-flat { position: absolute; right: 10px; top: 8px; border: 0; padding: 3px 7px; border-radius: 2px; font: 800 8px Arial; letter-spacing: .1em; color: #8c8c94; background: #222225; }
 .amp-note { margin-top: 8px; font: 600 9px Arial; color: #8c8c94; min-height: 12px; }
+
+/* ---------- TV a pantalla completa (con marco) ---------- */
+body.tv-full .q-crt { position: fixed; inset: 0; z-index: 40; padding: 3vh 3vw;
+  background: radial-gradient(ellipse at 50% 42%, #3a2414, #120a05 60%, #050302); }
+body.tv-full .tv-trini { width: min(94cqw, calc((100cqh - 150px) * var(--ar))); }
+body.tv-full .vcr-unit { max-width: min(760px, 70cqw); height: 66px; }
+body.tv-full .remote { transform: rotate(-1.2deg) scale(1.15); margin-bottom: -2px; }
+body.tv-full .audio-tab, body.tv-full .audio-drawer { display: none; }
+.tvfull-hint { position: fixed; left: 50%; bottom: 2vh; z-index: 45; transform: translateX(-50%); font: 800 10px Arial; letter-spacing: .3em;
+  color: rgba(255,207,138,.75); opacity: 0; pointer-events: none; transition: opacity .6s; }
+.tvfull-hint.show { opacity: 1; }

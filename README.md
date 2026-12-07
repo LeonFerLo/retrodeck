@@ -29,6 +29,8 @@ Para soltar la pestaña, volvé a hacer clic en el ícono. Mientras está captur
 | Expulsar | EJECT, o la tecla `E`. Si está sonando YouTube, pausa la pestaña y vuelve a la cola local |
 | Formato | MIX (audio → casete o CD, video → VHS o DVD, fijo por artista), o un formato forzado. Se puede cambiar en caliente |
 | Modo del CRT | Control remoto sobre el TV: ⏻ (encender/apagar) · AUTO (según el medio) · VHS · TV · DVD |
+| Filtro de tubo | Botón **CRT** del control remoto (o tecla `C`): más curvatura, convergencia RGB, líneas de barrido, máscara de fósforo, halo y parpadeo, sólo en la pantalla del TV |
+| TV a pantalla completa | Botón **⛶** del control remoto, tecla `F` o doble clic en la pantalla: el TV con marco, control y videocasetera ocupa toda la pantalla. Esc o doble clic para salir |
 | Videocasetera | Visor debajo del TV: día y hora si no hay VHS; PLAY / STILL / FF / REW / STOP / EJECT con los indicadores de cinta animados cuando hay un VHS |
 | Osciloscopio | Perilla TIEMPO (ventana de muestras), perilla MODO (Y-T o goniómetro X-Y) |
 | Tubo 4:3 / 16:9 | Botón `4:3` del panel del TV |
